@@ -1,0 +1,7 @@
+{
+  "name": "EduControl Pro",
+  "description": "A comprehensive school administration dashboard featuring AI-powered insights, student management, and performance tracking.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
