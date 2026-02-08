@@ -53,9 +53,7 @@ const PortalLayout: React.FC<{
   addStudent: (s: Student) => void;
   updateStudent: (s: Student) => void;
   deleteStudent: (id: string) => void;
-  updateStudentAttendance: (d: string, m: any) => void;
-  updateTeacherAttendance: (d: string, m: any) => void;
-  updateStudentResults: (id: string, r: StudentResult) => void;
+  transportOnlyMode: boolean;
 }> = ({
   isAuthenticated,
   userRole,
@@ -69,7 +67,8 @@ const PortalLayout: React.FC<{
   deleteStudent,
   updateStudentAttendance,
   updateTeacherAttendance,
-  updateStudentResults
+  updateStudentResults,
+  transportOnlyMode
 }) => {
     const location = useLocation();
     const [isRestricted, setIsRestricted] = useState(false);
@@ -112,6 +111,7 @@ const PortalLayout: React.FC<{
           onLogout={onLogout}
           role={userRole}
           isRestricted={isRestricted}
+          transportOnlyMode={transportOnlyMode}
         />
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           <Header onMenuClick={() => setIsSidebarOpen(true)} />
@@ -161,8 +161,20 @@ const App: React.FC = () => {
   const [teachers, setTeachers] = useState<Teacher[]>(INITIAL_TEACHERS as Teacher[]);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [transportOnlyMode, setTransportOnlyMode] = useState(false);
 
   useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const response = await fetch('http://localhost:5000/api/settings/admin');
+        const data = await response.json();
+        setTransportOnlyMode(data.transportOnlyMode || false);
+      } catch (error) {
+        console.error('Error fetching settings:', error);
+      }
+    };
+    fetchSettings();
+
     const user = authService.getCurrentUser();
     if (user) {
       setIsAuthenticated(true);
@@ -283,6 +295,7 @@ const App: React.FC = () => {
             updateStudentAttendance={updateStudentAttendance}
             updateTeacherAttendance={updateTeacherAttendance}
             updateStudentResults={updateStudentResults}
+            transportOnlyMode={transportOnlyMode}
           />
         } />
 
